@@ -1,17 +1,12 @@
 # Spark konsolu (python -i sorgular/spark_baslat.py): Spark'ı başlatır, veriyi 'islemler' tablosu olarak tanımlar, sonra komut bekler.
 import os, sys
-os.environ["PYSPARK_PYTHON"] = sys.executable
-try:
-    sys.stdout.reconfigure(encoding="utf-8")
-except Exception:
-    pass
 
-from pyspark.sql import SparkSession
 from pyspark.sql import functions as F
 
-spark = (SparkSession.builder.appName("grup4-konsol").master("local[*]")
-         .config("spark.sql.session.timeZone", "UTC").getOrCreate())
-spark.sparkContext.setLogLevel("ERROR")
+# _spark_ortam: Windows'ta JAVA_HOME / HADOOP_HOME'u (winutils) kendisi bulur; onsuz parquet okunamaz
+from _spark_ortam import spark_baslat
+
+spark = spark_baslat("grup4-konsol")
 
 # Repo kökünden ya da sorgular/ klasöründen çalıştırılabilir
 VERI = next((p for p in ("data/scaled/fraud_1000000.parquet", "../data/scaled/fraud_1000000.parquet")
