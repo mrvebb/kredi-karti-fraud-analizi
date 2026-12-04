@@ -1,0 +1,111 @@
+SPARK SORGU KALIPLARI (canlı yazarken bak)
+==========================================
+Tablo adı: islemler      DataFrame adı: df      Çalıştırma: Shift + Enter
+
+Sütunlar: trans_date_trans_time (tarih-saat), cc_num (kart no), category, amt (tutar),
+          state (eyalet), city, gender (F/M), is_fraud (1 = fraud)
+
+---------------------------------------------------------------------------
+A) SPARK SQL ŞABLONU  (en kolayı: sadece içini değiştir)
+
+spark.sql("""
+    SELECT ...
+    FROM islemler
+    WHERE ...
+    GROUP BY ...
+    ORDER BY ...
+""").show()
+
+---------------------------------------------------------------------------
+1) İki tarih arası işlem ve fraud sayısı
+spark.sql("""
+    SELECT COUNT(*) AS islem, SUM(is_fraud) AS fraud
+    FROM islemler
+    WHERE TO_DATE(trans_date_trans_time) BETWEEN '2019-01-15' AND '2019-02-25'
+""").show()
+
+2) Kategoriye göre fraud
+spark.sql("""
+    SELECT category, COUNT(*) AS islem, SUM(is_fraud) AS fraud
+    FROM islemler
+    GROUP BY category
+    ORDER BY fraud DESC
+""").show()
+
+3) Saate göre fraud
+spark.sql("""
+    SELECT HOUR(trans_date_trans_time) AS saat, SUM(is_fraud) AS fraud
+    FROM islemler
+    GROUP BY saat
+    ORDER BY fraud DESC
+""").show()
+
+4) Aylara göre fraud
+spark.sql("""
+    SELECT DATE_FORMAT(trans_date_trans_time, 'yyyy-MM') AS ay, COUNT(*) AS islem, SUM(is_fraud) AS fraud
+    FROM islemler
+    GROUP BY ay
+    ORDER BY ay
+""").show(30)
+
+5) Tutar aralığı
+spark.sql("""
+    SELECT COUNT(*) AS islem, SUM(is_fraud) AS fraud
+    FROM islemler
+    WHERE amt BETWEEN 800 AND 1000
+""").show()
+
+6) Fraud ve normal işlemlerin ortalama tutarı
+spark.sql("""
+    SELECT is_fraud, COUNT(*) AS islem, ROUND(AVG(amt), 2) AS ort_tutar
+    FROM islemler
+    GROUP BY is_fraud
+""").show()
+
+7) Eyalete göre ilk 10
+spark.sql("""
+    SELECT state, SUM(is_fraud) AS fraud
+    FROM islemler
+    GROUP BY state
+    ORDER BY fraud DESC
+    LIMIT 10
+""").show()
+
+8) Belirli bir kartın işlemleri
+spark.sql("""
+    SELECT trans_date_trans_time, category, amt, is_fraud
+    FROM islemler
+    WHERE cc_num = 501882822387
+    ORDER BY trans_date_trans_time
+""").show()
+
+9) En çok fraud yaşayan 5 kart
+spark.sql("""
+    SELECT cc_num, COUNT(*) AS islem, SUM(is_fraud) AS fraud
+    FROM islemler
+    GROUP BY cc_num
+    ORDER BY fraud DESC
+    LIMIT 5
+""").show()
+
+---------------------------------------------------------------------------
+B) AYNI SORGULAR DATAFRAME KOMUTLARIYLA (hoca "SQL'siz yaz" derse)
+
+İki tarih arası:
+df.filter(F.to_date("trans_date_trans_time").between("2019-01-15", "2019-02-25")) \
+  .agg(F.count("*").alias("islem"), F.sum("is_fraud").alias("fraud")).show()
+
+Kategoriye göre:
+df.groupBy("category").agg(F.count("*").alias("islem"), F.sum("is_fraud").alias("fraud")) \
+  .orderBy(F.desc("fraud")).show()
+
+Sadece fraud'lar, en yüksek tutarlı 10 tanesi:
+df.filter(df.is_fraud == 1).orderBy(F.desc("amt")) \
+  .select("trans_date_trans_time", "category", "amt").show(10)
+
+---------------------------------------------------------------------------
+Başka veri boyutu istenirse veri yolunu değiştir:
+  data/scaled/fraud_100000.parquet   (100 bin)
+  data/scaled/fraud_5000000.parquet  (5 milyon)
+
+Hata çıkarsa: genelde tırnak ya da virgül eksiktir; sütun adını kontrol et.

@@ -119,6 +119,7 @@ src/
   ogrenci1_veri_hazirlama.py   ogrenci3_ozellik_uretimi.py   ogrenci2_class_imbalance.py
   ogrenci4_modelleme.py
 notebooks/       keşif notebook'ları (Colab)
+sorgular/        sunumda canlı Spark SQL sorguları (tarih_analizi.py, sorgu.py, konsol, notebook)
 results/ogrenciN/  her öğrencinin CSV + PNG çıktıları ve run.log
 docs/            rapor, mimari şema, sınav soruları
 run_all.ps1      Öğrenci 1 -> 3 -> 2 -> 4 akışı
