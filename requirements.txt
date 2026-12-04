@@ -5,3 +5,5 @@ pyarrow>=14.0
 numpy>=1.24
 # PySpark 3.5 toPandas() Python 3.12'de kaldırılan distutils'i kullanıyor; setuptools onu sağlar
 setuptools
+# Öğrenci 5: bellek (RSS) ölçümü
+psutil
