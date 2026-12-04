@@ -7,3 +7,5 @@ numpy>=1.24
 setuptools
 # Öğrenci 5: bellek (RSS) ölçümü
 psutil
+# sorgular/canli_sorgu.ipynb: VS Code / Jupyter çekirdeği
+ipykernel
